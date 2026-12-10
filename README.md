@@ -39,3 +39,7 @@ Trong `.venv`, cài scikit-learn bằng `python -m pip install scikit-learn` n�
 ## 5. Baseline và huấn luyện mô hình
 
 Đã hoàn thành **Phase 5** với kiểm định chéo GroupKFold 5 fold trên Train. Random Forest có MAE trung bình thấp nhất, khoảng **79.544 INR**, và được ưu tiên cho bước đánh giá tiếp theo. Chạy [04_model_experiments.ipynb](notebooks/04_model_experiments.ipynb) với kernel `.venv` hoặc dùng `& .\.venv\Scripts\python.exe -m src.train` từ thư mục gốc. [Báo cáo Phase 5](docs/05_model_training.md)
+
+## 6. Đánh giá mô hình
+
+Đã hoàn thành **Phase 6**. Random Forest được fit lại trên 5.533 dòng Train và đánh giá trên 1.393 dòng Test giữ riêng. Kết quả Test đạt **MAE 80.259,61 INR**, **RMSE 162.344,48 INR** và **R² 0,8872**. [Notebook đánh giá](notebooks/05_model_evaluation.ipynb) · [Chỉ số](reports/metrics.json) · [Báo cáo Phase 6](docs/06_model_evaluation.md)

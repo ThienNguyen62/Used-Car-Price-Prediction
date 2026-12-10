@@ -13,6 +13,14 @@ from sklearn.pipeline import Pipeline
 from src.preprocess import TARGET, build_preprocessor, load_saved_split, prepare_raw_labeled_split
 
 
+def build_random_forest_pipeline() -> Pipeline:
+    """Return the unfitted Random Forest configuration used for model selection."""
+    return Pipeline([
+        ("preprocess", build_preprocessor(scale_numeric=False)),
+        ("model", RandomForestRegressor(random_state=42)),
+    ])
+
+
 def load_training_data(project_dir: Path | str) -> tuple[pd.DataFrame, pd.Series, pd.Series]:
     """Reuse the saved Train rows and rebuild the original raw-input groups."""
     project_dir = Path(project_dir)
@@ -35,22 +43,24 @@ def compare_models(
         if set(groups.iloc[fit_rows]) & set(groups.iloc[validation_rows]):
             raise ValueError("A cross-validation fold shares groups across its partitions.")
 
-    candidates = [
-        ("DummyRegressor", DummyRegressor(strategy="median"), False),
-        ("LinearRegression", LinearRegression(), True),
-        ("RandomForestRegressor", RandomForestRegressor(random_state=42), False),
-    ]
+    candidates = {
+        "DummyRegressor": Pipeline([
+            ("preprocess", build_preprocessor(scale_numeric=False)),
+            ("model", DummyRegressor(strategy="median")),
+        ]),
+        "LinearRegression": Pipeline([
+            ("preprocess", build_preprocessor()),
+            ("model", LinearRegression()),
+        ]),
+        "RandomForestRegressor": build_random_forest_pipeline(),
+    }
     scoring = {
         "mae": "neg_mean_absolute_error",
         "rmse": "neg_root_mean_squared_error",
         "r2": "r2",
     }
     fold_results = []
-    for name, estimator, scale_numeric in candidates:
-        pipeline = Pipeline([
-            ("preprocess", build_preprocessor(scale_numeric=scale_numeric)),
-            ("model", estimator),
-        ])
+    for name, pipeline in candidates.items():
         scores = cross_validate(pipeline, X, y, cv=folds, scoring=scoring, error_score="raise")
         fold_results.append(pd.DataFrame({
             "model": name,

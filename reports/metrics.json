@@ -1,0 +1,58 @@
+{
+  "model": "RandomForestRegressor",
+  "model_parameters": {
+    "bootstrap": true,
+    "categorical_features": null,
+    "ccp_alpha": 0.0,
+    "criterion": "squared_error",
+    "max_depth": null,
+    "max_features": 1.0,
+    "max_leaf_nodes": null,
+    "max_samples": null,
+    "min_impurity_decrease": 0.0,
+    "min_samples_leaf": 1,
+    "min_samples_split": 2,
+    "min_weight_fraction_leaf": 0.0,
+    "monotonic_cst": null,
+    "n_estimators": 100,
+    "n_jobs": null,
+    "oob_score": false,
+    "random_state": 42,
+    "verbose": 0,
+    "warm_start": false
+  },
+  "scale_numeric": false,
+  "scikit_learn_version": "1.10.0",
+  "split": "data/splits/train_test_split.json",
+  "train_rows": 5533,
+  "test_rows": 1393,
+  "price_unit": "INR",
+  "test_metrics": {
+    "mae": 80259.60815503952,
+    "rmse": 162344.48363724473,
+    "r2": 0.887226305409325
+  },
+  "phase5_cv": {
+    "source": "notebooks/04_model_experiments.ipynb",
+    "folds": 5,
+    "metrics": {
+      "mae": {
+        "mean": 79544.0603,
+        "std": 5777.195
+      },
+      "rmse": {
+        "mean": 167736.4059,
+        "std": 50864.3387
+      },
+      "r2": {
+        "mean": 0.8989,
+        "std": 0.0278
+      }
+    }
+  },
+  "test_minus_cv_mean": {
+    "mae": 715.5478550395201,
+    "rmse": -5391.922262755281,
+    "r2": -0.011673694590675021
+  }
+}

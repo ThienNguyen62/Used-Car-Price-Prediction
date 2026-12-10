@@ -8,7 +8,7 @@ Dự án dự đoán giá ô tô cũ đi qua chín bước dưới đây. Đọc
 | 02 | [Data Understanding](02_data_understanding.md) | Xác định nguồn, lập từ điển dữ liệu và kiểm tra chất lượng CSV. | Đã hoàn thành |
 | 03 | [Exploratory Data Analysis](03_eda.md) | Chia Train/Test theo nhóm, lưu lần chia và phân tích trên Train. | Đã hoàn thành |
 | 04 | [Data Preprocessing](04_data_preprocessing.md) | Làm sạch, chọn thuộc tính và xây dựng pipeline tiền xử lý chỉ fit trên Train. | Đã hoàn thành |
-| 05 | [Model Training](05_model_training.md) | Xây dựng baseline và huấn luyện các mô hình ứng viên. | Dự kiến |
+| 05 | [Model Training](05_model_training.md) | Xây dựng baseline và so sánh ba mô hình bằng kiểm định chéo theo nhóm trên Train. | Đã hoàn thành |
 | 06 | [Model Evaluation](06_model_evaluation.md) | So sánh mô hình trong quá trình phát triển và đánh giá cuối trên Test sau khi chốt pipeline. | Dự kiến |
 | 07 | [Model Persistence](07_model_persistence.md) | Lưu mô hình cùng pipeline tiền xử lý để tái sử dụng khi dự đoán. | Dự kiến |
 | 08 | [Web Application](08_web_application.md) | Xây dựng giao diện nhập thông tin xe và nhận giá dự đoán. | Dự kiến |

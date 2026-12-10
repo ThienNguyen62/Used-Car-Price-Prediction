@@ -32,6 +32,10 @@ Mở [02_eda.ipynb](notebooks/02_eda.ipynb), chọn kernel `.venv` và chạy to
 
 ## 4. Tiền xử lý dữ liệu
 
-**Tiến độ:** Đã hoàn thành **Phase 4 – Data Preprocessing**. Bộ tiền xử lý trong `src/preprocess.py` tái sử dụng lần chia đã lưu và chỉ fit trên 5.533 dòng Train sau khi loại trùng. Ma trận Train có 55 cột sau điền thiếu, one-hot và chuẩn hóa. Test vẫn giữ riêng để đánh giá cuối và chưa huấn luyện mô hình.
+Đã hoàn thành **Phase 4 – Data Preprocessing**. Bộ tiền xử lý trong `src/preprocess.py` tái sử dụng lần chia đã lưu và được kiểm tra trên 5.533 dòng Train sau khi loại trùng. Ma trận Train của bước kiểm tra có 55 cột sau điền thiếu, one-hot và chuẩn hóa. Test vẫn giữ riêng để đánh giá cuối.
 
 Trong `.venv`, cài scikit-learn bằng `python -m pip install scikit-learn` nếu cần, sau đó chạy [03_data_preprocessing.ipynb](notebooks/03_data_preprocessing.ipynb). [Báo cáo Phase 4](docs/04_data_preprocessing.md)
+
+## 5. Baseline và huấn luyện mô hình
+
+Đã hoàn thành **Phase 5** với kiểm định chéo GroupKFold 5 fold trên Train. Random Forest có MAE trung bình thấp nhất, khoảng **79.544 INR**, và được ưu tiên cho bước đánh giá tiếp theo. Chạy [04_model_experiments.ipynb](notebooks/04_model_experiments.ipynb) với kernel `.venv` hoặc dùng `& .\.venv\Scripts\python.exe -m src.train` từ thư mục gốc. [Báo cáo Phase 5](docs/05_model_training.md)

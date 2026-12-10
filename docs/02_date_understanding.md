@@ -362,3 +362,56 @@ Có 0/7.907 cặp lệch mẫu phổ biến quan sát theo nhiên liệu và 221
 #### Hạn chế
 
 Danh sách nhãn, cách viết phổ biến và các cặp nhiên liệu–đơn vị được xây dựng từ CSV hiện tại. Chúng chỉ phản ánh mẫu quan sát. Mẫu nhận diện có thể bỏ sót cách ghi hợp lệ và không xác minh hoặc quy đổi số đo. Phép kiểm tra giữ nguyên DataFrame và tệp CSV, được xác nhận bằng đối chiếu DataFrame và SHA-256.
+
+## 2.6. Data Understanding Report
+
+### Nguồn, đầu vào và quy trình
+
+Theo nguồn ghi ở mục 2.1, dự án chọn tệp `Car details v3.csv` thuộc bộ *Vehicle Dataset from CarDekho* do Nehal Birla và cộng tác viên công bố trên Kaggle. Đầu vào của notebook là bản CSV lưu tại `data/raw/cars.csv`. [Nguồn dữ liệu](https://www.kaggle.com/datasets/nehalbirla/vehicle-dataset-from-cardekho)
+
+Quy trình Phase 2 đi từ chọn nguồn (2.1), đọc CSV và xem mẫu (2.2), xây dựng từ điển dữ liệu (2.3), đối chiếu kiểu kỹ thuật (2.4) đến kiểm tra thiếu, trùng, tính hợp lệ và tính nhất quán (2.5.1–2.5.4). Đầu ra gồm từ điển dữ liệu ở mục 2.3, mẫu và bảng kiểm tra trong notebook, cùng báo cáo tổng hợp này.
+
+### Cấu trúc và vai trò thuộc tính
+
+Kết quả đọc thực tế là **8.128 dòng × 13 cột**, tương ứng 105.664 ô. Notebook hiển thị 5 dòng đầu và xác nhận tên cột. Dự án xác định đây là bài toán hồi quy có giám sát với một target là `selling_price`. Từ điển dữ liệu hiện ghi đơn vị của target là INR.
+
+| Vai trò | Thuộc tính | Kiểu pandas 3.1.2 |
+|---|---|---|
+| Target | `selling_price` | `int64` |
+| Feature ứng viên dạng số | `year`, `km_driven` | `int64` |
+| Feature ứng viên dạng số | `seats` | `float64` |
+| Feature ứng viên dạng văn bản hoặc phân loại | `name`, `fuel`, `seller_type`, `transmission`, `owner` | `str` |
+| Feature ứng viên chứa số đo hoặc thông tin hỗn hợp | `mileage`, `engine`, `max_power`, `torque` | `str` |
+
+Mười hai feature vẫn là ứng viên. Khi chọn đầu vào cho mô hình, cần xác nhận thông tin có sẵn tại thời điểm dự đoán và tách `selling_price` làm biến mục tiêu.
+
+### Chất lượng dữ liệu đã quan sát
+
+| Kiểm tra | Kết quả thực tế |
+|---|---|
+| Giá trị thiếu | 1.100 ô trên 222 dòng. Thiếu ở `mileage` (221), `engine` (221), `max_power` (215), `torque` (222) và `seats` (221). `selling_price` có 0 ô thiếu. |
+| Trùng lặp | 1.202 dòng lặp lại sau lần xuất hiện đầu tiên (14,79%) khi so sánh cả 13 cột. Có 6.926 dòng phân biệt theo phép so sánh này. |
+| Tính hợp lệ | 1 ô không hợp lệ theo quy tắc kiểm tra, là `' bhp'` ở `max_power` tại chỉ mục 4933. Có 58 ô nghi ngờ trên 55 dòng, gồm `mileage` (17), `max_power` (6) và `torque` (35). |
+| Nhãn và khoảng trắng | Bốn cột phân loại có 0 nhãn ngoài danh sách quan sát và 0 biến thể hoa/thường ít gặp. Có khoảng trắng bất thường ở `name`, `max_power` và `torque`. |
+| Đơn vị và bố cục số đo | `torque` có 270/7.894 dòng dùng biến thể hoa/thường ít gặp và 35/7.906 dòng ngoài bố cục hỗ trợ. `max_power` có 7/7.913 dòng ngoài bố cục hỗ trợ, gồm 6 dòng chưa nhận diện đơn vị. `mileage` và `engine` có 0 giá trị có nội dung nằm ngoài mẫu hỗ trợ. |
+| Đối chiếu nhiên liệu và hiệu suất | Trong 7.907 cặp đủ dữ liệu, Diesel và Petrol đi với `km/l`, còn CNG và LPG đi với `km/kg`. Có 0 cặp lệch khỏi mẫu quan sát và 221 dòng thiếu `mileage`. |
+
+Các phép kiểm tra dùng mẫu số riêng và có thể đánh dấu cùng một dòng. Ví dụ, giá trị `' bhp'` vừa thiếu phần số vừa có khoảng trắng đầu, nên xuất hiện ở cả kiểm tra tính hợp lệ và tính nhất quán.
+
+### Giả định và hạn chế
+
+- Nguồn công bố và đơn vị nghiệp vụ được ghi theo thông tin hiện có. Chưa xác minh đầy đủ thời điểm, phương pháp thu thập, cách lấy mẫu và việc `selling_price` là giá niêm yết hay giá giao dịch. Khả năng áp dụng kết quả cho thị trường Việt Nam cũng chưa được xác minh.
+- Hai dòng trùng trên 13 cột có thể là cùng một xe, cùng một giao dịch hoặc các quan sát khác nhau có cùng giá trị. CSV hiện thiếu định danh đủ để phân biệt các trường hợp đó.
+- Danh sách nhãn, mẫu đơn vị và các cặp nhiên liệu được rút ra từ dữ liệu quan sát. Kết quả nhận diện định dạng chỉ xác nhận chuỗi khớp mẫu, còn ý nghĩa vật lý và các cách ghi ngoài mẫu cần đối chiếu thêm.
+
+### Hướng xử lý dự kiến
+
+1. Xác minh ý nghĩa của giá bán và rà soát các nhóm trùng trước khi quyết định giữ, gộp hay loại dòng. Nếu giữ các bản ghi tương đương, xem xét cách chia dữ liệu để tránh đưa cùng một nhóm vào cả tập huấn luyện và tập đánh giá.
+2. Kiểm tra lại các mẫu nghi ngờ, nhất là `mileage` bằng 0, `max_power` thiếu số hoặc đơn vị và các chuỗi `torque` có hai đơn vị. Khi xây dựng bước chuyển đổi, giữ thông tin đơn vị đi kèm số đo và xác minh căn cứ trước khi quy đổi.
+3. Đánh giá cách xử lý giá trị thiếu và chọn feature khi thực hiện các bước được duyệt tiếp theo. Các phép biến đổi cần học tham số phải được khớp trên tập huấn luyện.
+
+### Kiến thức và khả năng tái lập
+
+Phase 2 thực hành phân biệt ý nghĩa nghiệp vụ với kiểu lưu trữ, feature ứng viên với target, và giá trị thiếu với giá trị không hợp lệ hoặc nghi ngờ. Việc ghi rõ mẫu số, tiêu chí trùng và giới hạn của phép nhận diện giúp người khác đọc lại và kiểm chứng kết quả trước khi quyết định xử lý.
+
+Đã dùng `nbclient` 0.11.0 chạy notebook từ đầu với hai kernel mới của `.venv`, một lần từ thư mục gốc và một lần từ `notebooks/`. Cả hai lần đều chạy 9/9 cell code, cho đầu ra văn bản trùng với bản đã lưu và vượt qua đối chiếu các số liệu chính. Môi trường kiểm tra dùng Python 3.14.7, pandas 3.1.2 và ipykernel 7.4.0. SHA-256 xác nhận notebook và CSV giữ nguyên. Phase 2 hoàn thành ở bước báo cáo. Làm sạch dữ liệu và EDA chưa được triển khai.

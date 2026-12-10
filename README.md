@@ -16,4 +16,6 @@ python -m venv .venv
 
 Mở [01_data_understanding.ipynb](notebooks/01_data_understanding.ipynb) trong VS Code. Chọn kernel Python từ `.venv`, khởi động lại kernel và chọn **Run All**.
 
-Notebook đọc `data/raw/cars.csv`, xem mẫu, kiểm tra kích thước, tên cột, kiểu dữ liệu, giá trị thiếu, bản ghi trùng, tính hợp lệ và tính nhất quán. Giai đoạn tìm hiểu dữ liệu đã thực thi và xác minh đến mục **2.5.4 – Data Consistency**. Xem [tài liệu tìm hiểu dữ liệu](docs/02_date_understanding.md) để đối chiếu kết quả.
+Notebook đọc `data/raw/cars.csv`, xem mẫu, kiểm tra kích thước, tên cột, kiểu dữ liệu, giá trị thiếu, bản ghi trùng, tính hợp lệ và tính nhất quán.
+
+**Tiến độ:** Đã hoàn thành Phase 2 đến mục **2.6 – Data Understanding Report**. Cả 9 cell code chạy lại thành công bằng kernel mới từ `.venv` và cho kết quả văn bản trùng với bản đã lưu. EDA chưa được triển khai. [Báo cáo Phase 2](docs/02_date_understanding.md#26-data-understanding-report)

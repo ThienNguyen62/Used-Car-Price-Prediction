@@ -50,3 +50,13 @@ If documentation and implementation conflict, report the conflict before making 
 - Use English for code identifiers and filenames.
 - Clearly distinguish planned work from completed work.
 - Update relevant documentation when requested.
+
+## Notebook Rules
+
+- Use Jupyter Notebooks for data exploration and model experiments.
+- Use Python scripts for reusable preprocessing, training, evaluation, and inference.
+- Ensure notebooks can run from top to bottom after restarting the kernel.
+- Avoid hidden dependencies between notebooks.
+- Keep notebook results consistent with project documentation.
+- Select the project's `.venv` as the notebook kernel and verify that `ipykernel` is installed before running all cells.
+- Use `notebooks/01_data_understanding.ipynb` as the entry point for Data Understanding.

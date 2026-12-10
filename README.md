@@ -4,6 +4,8 @@
 
 Hệ thống dự đoán giá bán ô tô cũ bằng Machine Learning.
 
+[Kiến trúc hệ thống](docs/00_system_architecture.md) · [Mục lục tài liệu theo phase](docs/README.md)
+
 ## 2. Chạy notebook tìm hiểu dữ liệu
 
 Từ thư mục gốc của dự án, tạo `.venv` nếu chưa có. Trong PowerShell, cài và kiểm tra các thư viện cần cho notebook bằng Python của môi trường này.
@@ -43,3 +45,7 @@ Trong `.venv`, cài scikit-learn bằng `python -m pip install scikit-learn` n�
 ## 6. Đánh giá mô hình
 
 Đã hoàn thành **Phase 6**. Random Forest được fit lại trên 5.533 dòng Train và đánh giá trên 1.393 dòng Test giữ riêng. Kết quả Test đạt **MAE 80.259,61 INR**, **RMSE 162.344,48 INR** và **R² 0,8872**. [Notebook đánh giá](notebooks/05_model_evaluation.ipynb) · [Chỉ số](reports/metrics.json) · [Báo cáo Phase 6](docs/06_model_evaluation.md)
+
+## 7. Lưu mô hình và dự đoán
+
+Đã hoàn thành **Phase 7**. [Pipeline Random Forest đã fit](models/model.joblib) tải được trong tiến trình Python mới và cho dự đoán khớp với trước khi lưu. Từ thư mục gốc, dùng `& .\.venv\Scripts\python.exe -m src.predict cars.json` để dự đoán từ file JSON. [Schema đầu vào và phiên bản thư viện](docs/07_model_persistence.md)

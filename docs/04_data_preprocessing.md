@@ -51,4 +51,46 @@ Trên các dòng Train được giữ, số ô thiếu của `mileage` và `engi
 
 ### Hạn chế
 
-Quy tắc theo tiền tố có thể nhận sai tên hãng nhiều từ chưa thấy hoặc tên xe có cách viết khác. Phép loại trùng chỉ xử lý các dòng giống hệt nhau. Các giá trị thiếu vẫn được giữ trong kết quả. Imputation, Encoding, Scaling và Training thuộc các bước tiếp theo.
+Quy tắc theo tiền tố có thể nhận sai tên hãng nhiều từ chưa thấy hoặc tên xe có cách viết khác. Phép loại trùng chỉ xử lý các dòng giống hệt nhau. Đầu ra của riêng bước 4.1 vẫn giữ các giá trị thiếu để pipeline ở bước 4.2 xử lý.
+
+## 4.2. Imputation, Encoding & Scaling
+
+### Mục đích
+
+Tạo dữ liệu đầu vào dạng số với cùng quy tắc cho huấn luyện và dự đoán. Tách các phép chuyển đổi cố định khỏi các tham số cần học từ Train.
+
+### Input
+
+Đầu vào là các cột thô sau khi tái sử dụng lần chia và loại dòng trùng riêng như ở bước 4.1. `selling_price` được tách riêng và giữ đơn vị gốc. Test giữ dạng thô sau loại trùng để dành cho đánh giá cuối.
+
+### Phương pháp
+
+1. Tái sử dụng quy tắc trích hãng xe, phân tích số đo và bỏ `name`, `torque`. Quy đổi năm không phải số nguyên bốn chữ số, quãng đường âm, số ghế không phải số nguyên dương và giá trị số không hữu hạn thành thiếu. Chuỗi phân loại chỉ có khoảng trắng cũng được xem là thiếu.
+2. Với sáu cột số `year`, `km_driven`, `seats`, `mileage_value`, `engine` và `max_power`, dùng `SimpleImputer(strategy="median")`. Mặc định chạy `StandardScaler` sau khi điền thiếu để các cột số có thang đo tương đương cho các mô hình nhạy với thang đo.
+3. Với sáu cột phân loại `fuel`, `seller_type`, `transmission`, `owner`, `brand` và `mileage_unit`, dùng `SimpleImputer` với nhãn thiếu `__missing__`, sau đó dùng `OneHotEncoder(handle_unknown="ignore")`. Danh mục chưa xuất hiện lúc fit cho ra một khối toàn 0 ở cột tương ứng.
+4. Chỉ fit các bước học tham số trên Train. Khi kiểm định chéo, đưa pipeline chưa fit vào cùng estimator và fit lại trong mỗi fold trên phần huấn luyện của fold đó. Tiếp tục giữ nhóm Train/Validation như đã nêu ở Phase 3.
+
+### Implementation
+
+`prepare_raw_labeled_split(frame)` trả về đầu vào thô và target đã loại trùng. `build_preprocessor()` tạo một `Pipeline` chưa fit, gồm `FunctionTransformer` cho quy tắc cố định và `ColumnTransformer` với hai pipeline con cho nhóm số và phân loại. Dùng `build_preprocessor(scale_numeric=False)` nếu estimator được chọn phù hợp với đầu vào chưa chuẩn hóa.
+
+Notebook gọi `fit_transform(X_train_raw)` để kiểm tra trên Train và `transform(examples)` trên các mẫu dự đoán. Khi triển khai mô hình, có thể ghép bộ tiền xử lý và estimator trong cùng pipeline để lưu và tái sử dụng cùng nhau.
+
+### Output
+
+Ma trận Train đã điền thiếu, mã hóa và chuẩn hóa, danh sách tên cột đầu ra, cùng target giữ riêng. Pipeline đã fit có thể chuyển đổi một DataFrame đầu vào thô và giữ nguyên số dòng. Tập Test vẫn giữ riêng dưới dạng đầu vào thô và target.
+
+### Kết quả
+
+- Loại 986 dòng trùng khỏi Train và 216 khỏi Test. Còn 5.533 dòng Train và 1.393 dòng Test.
+- Ma trận Train có **5.533 × 55**, gồm 6 cột số và 49 cột one-hot. Các trung vị học được theo thứ tự nhóm số là 2014, 70.000, 5, 19,56, 1.248 và 81,83.
+- Hai mẫu dự đoán có giá trị thiếu, sai định dạng và danh mục mới cho ma trận **2 × 55** với toàn bộ giá trị hữu hạn. Khối one-hot của nhãn `fuel` chưa gặp có giá trị 0.
+- Đã chạy `nbclient` với kernel mới từ cả gốc dự án và `notebooks/`. Mỗi lần chạy đủ 6/6 cell code với scikit-learn 1.10.0. Kiểm tra trực tiếp xác nhận pipeline có thể clone để fit riêng trên tập con, có thể tắt chuẩn hóa và giữ nguyên kết quả sau khi lưu rồi nạp lại bằng joblib trong bộ nhớ.
+
+### Nhận xét
+
+Median giảm ảnh hưởng của các giá trị cực đoan lên giá trị điền. Các tham số trung vị, chuẩn hóa và từ vựng one-hot đều được học từ Train. SHA-256 xác nhận CSV gốc và lần chia giữ nguyên.
+
+### Hạn chế
+
+`mileage_value` dùng một trung vị chung làm giá trị điền, còn `mileage_unit` giữ riêng để mô hình có thể phân biệt đơn vị. Giá trị điền này chỉ phục vụ xử lý thiếu. Nếu một cột phân loại không có ô thiếu trong dữ liệu fit, nhãn thiếu xuất hiện lúc dự đoán được xử lý như một danh mục mới. Chưa huấn luyện mô hình hoặc đánh giá trên Test.

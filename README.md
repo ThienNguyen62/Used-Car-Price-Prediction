@@ -32,4 +32,6 @@ Mở [02_eda.ipynb](notebooks/02_eda.ipynb), chọn kernel `.venv` và chạy to
 
 ## 4. Tiền xử lý dữ liệu
 
-**Tiến độ:** Đã hoàn thành **4.1 – Data Cleaning & Feature Selection**. Chạy [03_data_preprocessing.ipynb](notebooks/03_data_preprocessing.ipynb) với kernel `.venv` để tái sử dụng lần chia đã lưu, loại dòng trùng riêng trong từng tập và kiểm tra 12 feature cùng target `selling_price`. Chuẩn bị dữ liệu có nhãn và dự đoán dùng chung quy tắc chuyển đổi trong `src/preprocess.py`. [Báo cáo bước 4.1](docs/04_data_preprocessing.md)
+**Tiến độ:** Đã hoàn thành **Phase 4 – Data Preprocessing**. Bộ tiền xử lý trong `src/preprocess.py` tái sử dụng lần chia đã lưu và chỉ fit trên 5.533 dòng Train sau khi loại trùng. Ma trận Train có 55 cột sau điền thiếu, one-hot và chuẩn hóa. Test vẫn giữ riêng để đánh giá cuối và chưa huấn luyện mô hình.
+
+Trong `.venv`, cài scikit-learn bằng `python -m pip install scikit-learn` nếu cần, sau đó chạy [03_data_preprocessing.ipynb](notebooks/03_data_preprocessing.ipynb). [Báo cáo Phase 4](docs/04_data_preprocessing.md)
